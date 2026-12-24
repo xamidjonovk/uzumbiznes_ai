@@ -25,16 +25,21 @@ def atomic_output(path: Path) -> Iterator[Path]:
 def read_jsonl(path: Path) -> Iterator[dict[str, Any]]:
     """Har satrni bitta obyekt sifatida o‘qing. Xatoda satr raqamini ko‘rsating."""
     with path.open(encoding="utf-8") as file:
-        for number, line in enumerate(file, 1):
-            if not line.strip():
-                continue
-            try:
-                record = json.loads(line)
-            except json.JSONDecodeError as error:
-                raise ValueError(f"{path}:{number} — JSON yozuvi buzilgan") from error
-            if not isinstance(record, dict):
-                raise ValueError(f"{path}:{number} — JSON obyekt kutilgan")
-            yield record
+        yield from parse_jsonl(file, path)
+
+
+def parse_jsonl(lines: Iterable[str], path: Path) -> Iterator[dict[str, Any]]:
+    """Fayl yoki xotiradagi JSONL satrlarini bir xil qoida bilan tekshiring."""
+    for number, line in enumerate(lines, 1):
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError as error:
+            raise ValueError(f"{path}:{number} — JSON yozuvi buzilgan") from error
+        if not isinstance(record, dict):
+            raise ValueError(f"{path}:{number} — JSON obyekt kutilgan")
+        yield record
 
 
 def write_jsonl(path: Path, records: Iterable[dict]) -> None:

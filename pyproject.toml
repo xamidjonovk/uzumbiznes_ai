@@ -15,7 +15,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<10", "ruff>=0.14,<1"]
+embedding = ["numpy>=1.26,<3", "torch>=2.7,<3", "transformers==5.26.0"]
+dev = ["numpy>=1.26,<3", "pytest>=8,<10", "ruff>=0.14,<1"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
