@@ -1,0 +1,35 @@
+# Lokal korpus, model keshi va indekslar
+.local/
+data/
+models/
+*.npz
+*.npy
+*.safetensors
+*.onnx
+*.pt
+*.pth
+*.bin
+*.jsonl
+*.log
+
+# Python va muharrirlar
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+build/
+dist/
+.idea/
+.vscode/
+.DS_Store
+
+# Mahalliy sozlamalar
+.env
+.env.*
+*.pem
+*.key
