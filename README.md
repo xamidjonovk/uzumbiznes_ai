@@ -32,6 +32,8 @@ Birinchi buyruqlar Uzum sahifalarini va 37-darsdagi token hisoblagichni internet
 
 ```powershell
 python -m pip install -e ".[embedding]"
+python lessons/38_embedding/taqqoslash.py
+python lessons/38_embedding/embedding.py taqqosla "Tovarni qayerdan olaman?" "Mahsulotni qaysi joydan olib ketaman?"
 python lessons/38_embedding/embedding.py namuna
 python lessons/38_embedding/embedding.py tayyorla
 python lessons/38_embedding/embedding.py sora "FBS buyurtmam qaytarildi. Mahsulotni qayerdan olib ketaman?"

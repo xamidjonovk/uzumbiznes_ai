@@ -58,7 +58,7 @@ class Encoder:
         UzEmbedder savolga ham, hujjatga ham prefiks talab qilmaydi.
         CLS poolingda transformer chiqishidagi birinchi token qatorini olamiz.
         """
-        if not texts or any(not text.strip() for text in texts):
+        if isinstance(texts, str) or not texts or any(not text.strip() for text in texts):
             raise ValueError("Kamida bitta bo‘sh bo‘lmagan matn kerak.")
         batch = self.tokenizer(
             list(texts), padding=True, truncation=False, return_tensors="pt", verbose=False
@@ -74,3 +74,11 @@ class Encoder:
         if not torch.isfinite(lengths).all() or torch.any(lengths == 0):
             raise ValueError("Model yaroqsiz vektor qaytardi.")
         return (vectors / lengths).cpu().numpy()
+
+    def compare(self, texts: Sequence[str]) -> NDArray[np.float32]:
+        """Har bir juft matn uchun kosinus o‘xshashligi. [i, j] — i va j matnlar bali."""
+        if isinstance(texts, str) or len(texts) < 2:
+            raise ValueError("Taqqoslash uchun kamida ikkita matn kerak.")
+        vectors = self.encode(texts)
+        # encode() har bir qator uzunligini 1 ga keltirgan. @ — skalyar ko‘paytma.
+        return vectors @ vectors.T

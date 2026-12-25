@@ -24,20 +24,32 @@ UzEmbedder `BAAI/bge-m3` asosida moslashtirilgan. O‘zbek va qoraqalpoq tillari
 
 ## Tajriba
 
-[37-darsni](../37_chunking/) bajaring yoki tayyor `chunks.jsonl` faylini `.local/corpus/` ichiga joylang. Quyidagi buyruqlar repo ildizidan bajariladi.
+Quyidagi buyruqlar repo ildizidan bajariladi. O‘z matnlaringizni solishtirish uchun 37-darsdagi fayl kerak emas.
 
 ```powershell
 python -m pip install -e ".[embedding]"
-python lessons/38_embedding/embedding.py namuna
+python lessons/38_embedding/taqqoslash.py
 ```
 
 Birinchi urinishda taxminan 1.16 GB model va tokenizer `.local/hub/` papkasiga yuklanadi. Model lokal ishlaydi. PyTorch CUDA’ni topganda GPU, boshqa hollarda CPU ishlatiladi. CUDA uchun qurilmangizga mos PyTorch paketini o‘rnating. [PyTorch o‘rnatish yo‘riqnomasi](https://pytorch.org/get-started/locally/)
+
+[taqqoslash.py](taqqoslash.py) ichidagi `texts` ro‘yxatini o‘zgartiring. [Encoder](../../src/uzumbiznes_ai/embedding/encoder.py) bir marta yuklanadi. `encode(texts)` har bir gap uchun bitta qator qaytaradi. `vectors @ vectors.T` barcha juftlarning kosinus o‘xshashligini hisoblaydi. Masalan, `scores[0, 1]` birinchi va ikkinchi gapning bali. Faqat ballar kerak bo‘lsa, `encoder.compare(texts)` ni chaqiring.
+
+Faylni tahrirlamasdan ham kamida ikkita matnni solishtirish mumkin. Har birini alohida qo‘shtirnoqqa oling.
+
+```powershell
+python lessons/38_embedding/embedding.py taqqosla "Tovarni qayerdan olaman?" "Mahsulotni qaysi joydan olib ketaman?" "Rasmni qanday yuklayman?"
+python lessons/38_embedding/embedding.py --offline --dim 256 taqqosla "Salom" "Salom"
+python lessons/38_embedding/embedding.py namuna
+```
 
 **Taxmin qiling.** Lotincha savolga qaysi matn yaqinroq? Qaysi matn savolga javob beradi?
 
 ![FBS lotincha bandi 0.7953, foto talabi 0.5108, kirillcha FBS savoli 0.8631.](assets/38-uzembedder-ballari.png)
 
 Kirillcha savol eng yuqori ball oldi. Javob uchun kerakli ma’lumot lotincha bandda. Ball matnlarni tartiblaydi. Javob uchun bandni o‘qib, dalilni tekshiramiz.
+
+Qo‘llanmada qidirish uchun [37-darsni](../37_chunking/) bajaring yoki tayyor `chunks.jsonl` faylini `.local/corpus/` ichiga joylang.
 
 ```powershell
 python lessons/38_embedding/embedding.py tayyorla
@@ -54,6 +66,12 @@ Sinovdagi 1 652 ta chunk orasidan `manual-08:181:1` birinchi chiqdi. Uning matni
 4. [Dars buyrug‘i](embedding.py) bu qadamlarni birlashtiradi. `sora` keyingi savollar uchun mavjud indeksni o‘qiydi va yangi savolni vektorga aylantiradi.
 
 ## Mustaqil sinov
+
+[Belebele qidiruv sinovi](belebele.py) har bir tilda 900 ta savol va 488 ta parchani ishlatadi. Dastur o‘zbek, rus va ingliz tillarida birinchi o‘rindagi to‘g‘ri natijalar sonini va nDCG@10 balini chiqaradi. Birinchi ishga tushirishda [ma’lumotlar](https://huggingface.co/datasets/mteb/belebele) `.local/belebele/` papkasiga yuklanadi.
+
+```powershell
+python lessons/38_embedding/belebele.py
+```
 
 Savolni boshqa so‘zlar bilan yozing. Keyin 256 o‘lchamli indeksni alohida quring va bir xil savolni ikkalasiga ham bering.
 

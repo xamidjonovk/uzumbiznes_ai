@@ -27,6 +27,16 @@ def demo(encoder: Encoder) -> None:
         print(f"{score:.4f} | {example}")
 
 
+def compare_texts(encoder: Encoder, texts: list[str]) -> None:
+    """Har bir juftlikni bir marta ko‘rsating. Matn raqamlari 1 dan boshlanadi."""
+    scores = encoder.compare(texts)
+    print(f"Har bir vektorda {encoder.dimension} ta son.")
+    for number, text in enumerate(texts, 1):
+        print(f"{number}. {text}")
+    for i, j in zip(*np.triu_indices(len(texts), k=1), strict=True):
+        print(f"{i + 1} ↔ {j + 1} | {scores[i, j]:.4f}")
+
+
 def main() -> None:
     """Namuna, indeks qurish va qidiruv buyruqlarini bir joyda boshqaring."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -37,6 +47,10 @@ def main() -> None:
     parser.add_argument("--offline", action="store_true", help="Modelni mahalliy keshdan yuklash.")
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("namuna", help="Modelni to‘rtta kichik matnda sinash.")
+    compare = commands.add_parser("taqqosla", help="O‘z matnlaringizni juftlab solishtirish.")
+    compare.add_argument(
+        "texts", nargs="+", metavar="MATN", help="Har bir matnni qo‘shtirnoqqa oling."
+    )
     prepare = commands.add_parser("tayyorla", help="Chunk vektorlarini bir marta hisoblash.")
     prepare.add_argument("--batch-size", type=int, default=12)
     query = commands.add_parser("sora", help="O‘zbekcha savolga eng yaqin chunklarni chiqarish.")
@@ -44,6 +58,10 @@ def main() -> None:
     query.add_argument("--top-k", type=int, default=3)
     query.add_argument("--preview", type=int, default=550, help="Chiqadigan belgilar soni.")
     args = parser.parse_args()
+    if args.action == "taqqosla" and (
+        len(args.texts) < 2 or any(not text.strip() for text in args.texts)
+    ):
+        parser.error("Kamida ikkita bo‘sh bo‘lmagan matn kiriting.")
     if args.action == "sora" and (not args.question.strip() or args.top_k < 1 or args.preview < 0):
         parser.error("Savol bo‘sh bo‘lmasin, --top-k musbat va --preview manfiy bo‘lmasin.")
     if args.action == "tayyorla" and args.batch_size < 1:
@@ -53,6 +71,9 @@ def main() -> None:
     try:
         if args.action == "namuna":
             demo(Encoder(args.dim, args.device, args.offline))
+            return
+        if args.action == "taqqosla":
+            compare_texts(Encoder(args.dim, args.device, args.offline), args.texts)
             return
 
         corpus = Corpus.load(args.chunks)
