@@ -17,6 +17,9 @@ def csv_sections(data, doc_id, url, title, effective):
     if header_at is None:
         raise ValueError("Tarif jadvalining ustunlari tanilmadi")
     columns = rows[header_at]
+    # Google Sheets gviz raqamli ustun sarlavhasini bo‘sh qaytarishi mumkin.
+    if doc_id == "bepul-saqlash" and len(columns) >= 3 and not columns[2]:
+        columns[2] = "Yangi stokda bepul saqlash muddati (kun)"
     if effective:
         columns = [
             "Toifa",
@@ -36,6 +39,8 @@ def csv_sections(data, doc_id, url, title, effective):
             if label and value
         ]
         groups.setdefault(row[0], []).append({"kind": "row", "context": title, "cells": cells})
+    if not groups:
+        raise ValueError(f"{doc_id}: tarif jadvalida ma’lumot topilmadi")
     return [
         {
             "source_id": doc_id,

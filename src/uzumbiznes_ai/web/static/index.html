@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uzum Biznes AI · Sotuvchilar uchun qidiruv</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/search.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><span class="mark" aria-hidden="true"></span>Uzum Biznes AI</div>
+      <a href="https://seller.uzum.uz/manual/uz/" target="_blank" rel="noopener noreferrer">
+        Sotuvchi qo‘llanmasi <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1><label for="question">Uzum’da sotish bo‘yicha savolingiz</label></h1>
+    <form role="search" id="search">
+      <span class="lens" aria-hidden="true"></span>
+      <input id="question" name="question" type="search" required maxlength="1000"
+        autocomplete="off" placeholder="Masalan, FBS buyurtmam qaytarildi. Tovarni qayerdan olaman?">
+      <button type="submit">Qidirish</button>
+    </form>
+    <div class="examples" aria-label="Namuna savollar">
+      <button type="button" data-question="FBS buyurtmam qaytarildi. Mahsulotni qayerdan olib ketaman?">FBS qaytarishlari</button>
+      <button type="button" data-question="Qadoq ustiga shtrixkodni qayerga yopishtiraman?">Shtrixkod</button>
+      <button type="button" data-question="Uzum Sellers uchun yangi parol kamida nechta belgidan iborat bo‘lishi kerak?">Parol talablari</button>
+    </div>
+    <div class="summary">
+      <h2 id="status" role="status">Savol yozing yoki namunani tanlang</h2>
+      <span id="index"></span>
+    </div>
+    <ol id="results" aria-label="Savolga eng yaqin parchalar"></ol>
+    <template id="result">
+      <li>
+        <div class="meta"><span class="id"></span><span class="score"></span></div>
+        <h3></h3>
+        <p class="passage"></p>
+        <button class="expand" type="button" aria-expanded="false">To‘liq matn</button>
+        <a class="source" target="_blank" rel="noopener noreferrer">Manbani ochish ↗</a>
+      </li>
+    </template>
+  </main>
+</body>
+</html>

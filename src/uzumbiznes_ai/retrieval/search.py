@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
-from .index import Corpus
+from .index import Corpus, TextEncoder
 
 
 @dataclass(frozen=True)
@@ -17,6 +17,20 @@ class Hit:
     heading: str
     text: str
     source_url: str
+
+
+@dataclass(frozen=True)
+class SearchEngine:
+    """Bir marta yuklangan model, korpus va vektorlar bilan ko‘p savolga javob izlang."""
+
+    encoder: TextEncoder
+    corpus: Corpus
+    vectors: NDArray[np.float32]
+
+    def ask(self, question: str, top_k: int = 3) -> list[Hit]:
+        """Faqat savolni kodlang. Har safar barcha saqlangan vektorlar bilan solishtiring."""
+        vector = self.encoder.encode([question])[0]
+        return search(self.corpus, self.vectors, vector, top_k)
 
 
 def search(

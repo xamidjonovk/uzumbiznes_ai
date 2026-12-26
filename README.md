@@ -7,9 +7,9 @@ Uzum sotuvchisining savoliga mos bandni o‘zbekcha hujjatlardan topamiz. Masala
 | Dars | Nima qilamiz? | Natija |
 | --- | --- | --- |
 | [37 · Chunking](lessons/37_chunking/) | Sahifalar, jadvallar va e’lonlarni manbali bo‘laklarga ajratamiz. | `chunks.jsonl` |
-| [38 · Embedding](lessons/38_embedding/) | UzEmbedder yordamida matnni vektorga aylantirib, savolga eng yaqin bandlarni topamiz. | `uzum-vektorlar-1024.npz` va manbali natijalar |
+| [38 · Embedding](lessons/38_embedding/) | UzEmbedder yordamida matnni vektorga aylantirib, savolga eng yaqin bandlarni topamiz. | [Brauzerda qidiruv](lessons/38_embedding/#brauzerda-qidirish) va manbali natijalar |
 
-Har dars bitta commit. Git tarixida dars oxiridagi kodni ko‘rish uchun `git log --oneline` buyrug‘ini ishlating. Oldingi darsni alohida papkada sinash uchun `git worktree add --detach ../uzum-37 37-dars` buyrug‘idan foydalaning.
+Har darsning yakuniy kodi teg bilan belgilangan. Oldingi darsni alohida papkada sinash uchun `git worktree add --detach ../uzum-37 37-dars` buyrug‘idan foydalaning.
 
 ## Ishga tushirish
 
@@ -37,7 +37,10 @@ python lessons/38_embedding/embedding.py taqqosla "Tovarni qayerdan olaman?" "Ma
 python lessons/38_embedding/embedding.py namuna
 python lessons/38_embedding/embedding.py tayyorla
 python lessons/38_embedding/embedding.py sora "FBS buyurtmam qaytarildi. Mahsulotni qayerdan olib ketaman?"
+python lessons/38_embedding/embedding.py web
 ```
+
+[http://127.0.0.1:7860](http://127.0.0.1:7860) manzilida savol yozing. Qidiruv uchta eng yaqin parchani, kosinus balini va manba havolasini ko‘rsatadi. `chunks.jsonl` tayyor bo‘lsa, `web` buyrug‘i yetishmayotgan indeksni birinchi ishga tushishda o‘zi yaratadi. Serverni Ctrl+C bilan to‘xtating.
 
 ## Arxitektura
 
@@ -54,6 +57,7 @@ flowchart TD
     G --> J
     E --> J
     J --> K["Eng yaqin band, ball va manba"]
+    K --> L["Terminal yoki brauzer"]
 ```
 
 - [lessons/](lessons/) ichida dars buyruqlari va ularni izohlaydigan qo‘llanmalar bor.

@@ -26,10 +26,18 @@ def download(output: Path, news_pages: int) -> None:
     sections, manifest = [], []
     now = datetime.now(UTC).isoformat(timespec="seconds")
 
-    def fetch(url, name, document_type):
+    def fetch(url, name, document_type, fallback=None):
         """Bitta manbani yuklang va fayl ma’lumotlarini manifestga qo‘shing."""
-        response = client.get(url)
-        response.raise_for_status()
+        try:
+            response = client.get(url)
+            response.raise_for_status()
+        except httpx.HTTPError:
+            if not fallback:
+                raise
+            # Google Sheets eksport havolasi eskirsa, o‘sha varaqni CSV sifatida o‘qiymiz.
+            url = fallback
+            response = client.get(url)
+            response.raise_for_status()
         data = response.content
         # Raw faylni o‘zgartirmay saqlaymiz. SHA orqali qaysi nusxa ishlatilganini bilamiz.
         digest = sha256(data).hexdigest()
@@ -77,13 +85,19 @@ def download(output: Path, news_pages: int) -> None:
             base = f"https://docs.google.com/spreadsheets/d/{sheet}"
             export = base + "/export?format=csv" + (f"&gid={gid}" if gid else "")
             human_url = base + "/edit" + (f"?gid={gid}#gid={gid}" if gid else "")
-            data, digest = fetch(export, f"{doc_id}.csv", "tarif jadvali")
+            alternative = base + "/gviz/tq?tqx=out:csv&headers=0" + (f"&gid={gid}" if gid else "")
+            data, digest = fetch(export, f"{doc_id}.csv", "tarif jadvali", alternative)
             add(csv_sections(data, doc_id, human_url, title, effective), digest)
         # Kalkulyator namunaviy qiymatlarga ega. Uni misol sifatida saqlaymiz.
         calculator = (
             f"https://docs.google.com/spreadsheets/d/{FEES}/export?format=csv&gid=524543865"
         )
-        fetch(calculator, "tarif-kalkulyatori-namuna.csv", "hisoblash namunasi")
+        fetch(
+            calculator,
+            "tarif-kalkulyatori-namuna.csv",
+            "hisoblash namunasi",
+            f"https://docs.google.com/spreadsheets/d/{FEES}/gviz/tq?tqx=out:csv&headers=0&gid=524543865",
+        )
         before, seen = None, set()
         for i in range(news_pages):
             url = NEWS + (f"?before={before}" if before else "")
@@ -107,4 +121,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=CORPUS)
     parser.add_argument("--news-pages", type=int, choices=range(0, 6), default=4)
     args = parser.parse_args()
-    download(args.output.resolve(), args.news_pages)
+    try:
+        download(args.output.resolve(), args.news_pages)
+    except (httpx.HTTPError, OSError, ValueError) as error:
+        parser.exit(1, f"Manbalarni yuklashda xato: {error}\n")

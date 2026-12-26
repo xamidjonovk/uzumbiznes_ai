@@ -8,7 +8,7 @@ import numpy as np
 from uzumbiznes_ai.embedding.encoder import DIMENSIONS, Encoder
 from uzumbiznes_ai.paths import CORPUS, WORK_DIR
 from uzumbiznes_ai.retrieval.index import Corpus, build_index, load_index
-from uzumbiznes_ai.retrieval.search import search
+from uzumbiznes_ai.retrieval.search import SearchEngine
 
 
 def demo(encoder: Encoder) -> None:
@@ -53,6 +53,11 @@ def main() -> None:
     )
     prepare = commands.add_parser("tayyorla", help="Chunk vektorlarini bir marta hisoblash.")
     prepare.add_argument("--batch-size", type=int, default=12)
+    web = commands.add_parser("web", help="Brauzerda Uzum manbalaridan qidirish.")
+    web.add_argument("--port", type=int, default=7860)
+    web.add_argument(
+        "--batch-size", type=int, default=12, help="Birinchi indeks uchun guruh hajmi."
+    )
     query = commands.add_parser("sora", help="O‘zbekcha savolga eng yaqin chunklarni chiqarish.")
     query.add_argument("question")
     query.add_argument("--top-k", type=int, default=3)
@@ -64,8 +69,10 @@ def main() -> None:
         parser.error("Kamida ikkita bo‘sh bo‘lmagan matn kiriting.")
     if args.action == "sora" and (not args.question.strip() or args.top_k < 1 or args.preview < 0):
         parser.error("Savol bo‘sh bo‘lmasin, --top-k musbat va --preview manfiy bo‘lmasin.")
-    if args.action == "tayyorla" and args.batch_size < 1:
+    if args.action in ("tayyorla", "web") and args.batch_size < 1:
         parser.error("--batch-size kamida 1 bo‘lsin.")
+    if args.action == "web" and not 1 <= args.port <= 65535:
+        parser.error("--port 1 dan 65535 gacha bo‘lsin.")
 
     index = args.index or WORK_DIR / f"uzum-vektorlar-{args.dim}.npz"
     try:
@@ -77,7 +84,7 @@ def main() -> None:
             return
 
         corpus = Corpus.load(args.chunks)
-        if args.action == "tayyorla":
+        if args.action == "tayyorla" or (args.action == "web" and not index.exists()):
             encoder = Encoder(args.dim, args.device, args.offline)
             shape = build_index(
                 corpus,
@@ -87,15 +94,25 @@ def main() -> None:
                 progress=lambda done, total: print(f"{done} / {total} chunk", flush=True),
             )
             print(f"{shape[0]} ta chunk × {shape[1]} ta son saqlandi: {index}")
+            if args.action == "tayyorla":
+                return
+            vectors = load_index(index, corpus, Encoder.model_id, args.dim)
+        else:
+            # Eskirgan indeksni og‘ir modelni yuklashdan oldin aniqlaymiz.
+            vectors = load_index(index, corpus, Encoder.model_id, args.dim)
+            encoder = Encoder(args.dim, args.device, args.offline)
+
+        engine = SearchEngine(encoder, corpus, vectors)
+        if args.action == "web":
+            from uzumbiznes_ai.web.app import serve
+
+            serve(engine, args.port)
             return
 
-        # Korpus yoki model versiyasi mos kelmasa, og‘ir modelni yuklashdan oldin to‘xtaymiz.
-        vectors = load_index(index, corpus, Encoder.model_id, args.dim)
-        encoder = Encoder(args.dim, args.device, args.offline)
-        question = encoder.encode([args.question])[0]
+        hits = engine.ask(args.question, args.top_k)
         print(f"Savol: {args.question}")
-        print(f"Savol vektori: {question.shape} | chunklar matritsasi: {vectors.shape}")
-        for position, hit in enumerate(search(corpus, vectors, question, args.top_k), 1):
+        print(f"Savol vektori: ({args.dim},) | chunklar matritsasi: {vectors.shape}")
+        for position, hit in enumerate(hits, 1):
             print(f"\n{position}. {hit.score:.4f} | {hit.chunk_id} | {hit.heading}")
             print(hit.source_url)
             if args.preview:
